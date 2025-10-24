@@ -1,11 +1,11 @@
-// Configuración de la API
+// config/api.js
 export const API_CONFIG = {
-    BASE_URL: import.meta.env.VITE_API_BASE_URL,
+    BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
     
     // Endpoints de usuarios
     USER: {
         CREATE: '/user/create',
-        GET_ALL: '/user/getUsers',
+        GET_ALL: '/user/getUsers', 
         UPDATE: '/user/updateUser',
         DELETE: '/user/deleteUser',
         LOGIN: '/user/login'
@@ -15,7 +15,7 @@ export const API_CONFIG = {
     PRODUCT: {
         GET_ALL: '/product',
         CREATE: '/product/create',
-        UPDATE: '/product/update',
+        UPDATE: '/product/update', 
         DELETE: '/product/delete',
         FIND_BY_ID: '/product/find-by-id',
         FIND_BY_NAME: '/product/name',
@@ -34,4 +34,3 @@ export const API_CONFIG = {
 export const buildApiUrl = (endpoint) => {
     return `${API_CONFIG.BASE_URL}${endpoint}`;
 };
-

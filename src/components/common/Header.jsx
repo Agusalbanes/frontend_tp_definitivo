@@ -1,62 +1,92 @@
+// components/common/Header.jsx
 import React, { useState } from 'react';
-import './../../styles/components.css';
+import { Link } from 'react-router-dom';
+import { useCart } from '../../hooks/useCart.js';
+import { useAuth } from '../../hooks/useAuth.js';
+import '../../styles/Header.css';
 
-const Header = ({ cartItemsCount, onCartToggle, onSearch }) => {
-    const [searchTerm, setSearchTerm] = useState('');
+const Header = () => {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const { getCartItemsCount } = useCart();
+    const { user, logout } = useAuth();
 
-    const handleSearch = (e) => {
-        e.preventDefault();
-        if (onSearch) {
-            onSearch(searchTerm);
-            // Redirigir a la página de productos si no estamos allí
-            if (window.location.pathname !== '/products') {
-                window.location.href = '/products';
-            }
-        }
+    // Manejo seguro del contador
+    const cartItemsCount = getCartItemsCount ? getCartItemsCount() : 0;
+
+    const handleLogout = () => {
+        logout();
+        setIsMenuOpen(false);
     };
 
-    const handleSearchChange = (e) => {
-        setSearchTerm(e.target.value);
-        // Búsqueda en tiempo real (opcional)
-        if (onSearch && window.location.pathname === '/products') {
-            onSearch(e.target.value);
+    // Función para mostrar nombre completo o solo nombre si no hay apellido
+    const getUserDisplayName = () => {
+        if (user.lastName) {
+            return `${user.name} ${user.lastName}`;
         }
+        return user.name;
     };
 
     return (
         <header className="header">
             <div className="header-container">
-                <div className="logo">
-                    <h1>Mi<span>Tienda</span></h1>
-                </div>
+                {/* Logo */}
+                <Link to="/" className="logo">
+                    <h1>Ecommerce</h1>
+                </Link>
 
-                <div className="search-bar">
-                    <form onSubmit={handleSearch} className="search-form">
-                        <input
-                            type="text"
-                            placeholder="Buscar productos..."
-                            value={searchTerm}
-                            onChange={handleSearchChange}
-                            className="search-input"
-                        />
-                        <button type="submit" className="search-button">
-                            🔍
-                        </button>
-                    </form>
-                </div>
-
-                <nav className="navigation">
-                    <ul className="nav-list">
-                        <li><a href="/">Inicio</a></li>
-                        <li><a href="/products">Productos</a></li>
-                        <li><a href="/categories">Categorías</a></li>
-                    </ul>
+                {/* Navegación Desktop */}
+                <nav className="nav-desktop">
+                    <Link to="/products">Productos</Link>
+                    <Link to="/categories">Categorías</Link>
+                    <Link to="/about">Nosotros</Link>
                 </nav>
 
+                {/* Iconos de usuario/carrito */}
                 <div className="header-actions">
-                    <button className="cart-button" onClick={onCartToggle}>
-                        🛒 Carrito <span className="cart-count">({cartItemsCount})</span>
+                    {/* Carrito con contador */}
+                    <Link to="/cart" className="cart-icon">
+                        🛒
+                        {cartItemsCount > 0 && (
+                            <span className="cart-count">{cartItemsCount}</span>
+                        )}
+                    </Link>
+
+                    {/* Usuario */}
+                    {user ? (
+                        <div className="user-menu">
+                            <span className="user-greeting">Hola, {getUserDisplayName()}</span>
+                            <button onClick={handleLogout} className="logout-btn">
+                                Cerrar Sesión
+                            </button>
+                        </div>
+                    ) : (
+                        <Link to="/login" className="user-icon">👤</Link>
+                    )}
+
+                    {/* Menú hamburguesa móvil */}
+                    <button
+                        className="menu-toggle"
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                    >
+                        ☰
                     </button>
+                </div>
+
+                {/* Menú móvil */}
+                <div className={`nav-mobile ${isMenuOpen ? 'active' : ''}`}>
+                    <Link to="/products" onClick={() => setIsMenuOpen(false)}>Productos</Link>
+                    <Link to="/categories" onClick={() => setIsMenuOpen(false)}>Categorías</Link>
+                    <Link to="/about" onClick={() => setIsMenuOpen(false)}>Nosotros</Link>
+                    {user ? (
+                        <>
+                            <span className="user-info">Hola, {getUserDisplayName()}</span>
+                            <button onClick={handleLogout} className="logout-btn">
+                                Cerrar Sesión
+                            </button>
+                        </>
+                    ) : (
+                        <Link to="/login" onClick={() => setIsMenuOpen(false)}>Ingresar</Link>
+                    )}
                 </div>
             </div>
         </header>
